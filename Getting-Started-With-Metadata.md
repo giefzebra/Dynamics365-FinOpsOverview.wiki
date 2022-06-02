@@ -1,7 +1,9 @@
 # Introduction
 The purpose of this document is to give users an overview to the usage of OData ( https://www.odata.org/ ) and related endpoints within the context of Dynamics 365 Finance & Operations (F&O). I will cover basic concepts within the document, however users may wish to visit the odata.org site for a more detailed explaination of things like what a function means outside of the context of Finance & Operations.
 
-As always, this is my personal interpretation of the system, my background is that of a Dynamics 365 Finance & Operations (formerly 'AX') functional consultant, with a cursory knowledge of the underlying technology. I am **not** an expert in HTTP, REST or OData itself, as a thing, but I am a regular user of these technologies through the lens of F&O
+As always, this is my personal interpretation of the system, my background is that of a Dynamics 365 Finance & Operations (formerly 'AX') functional consultant, with a cursory knowledge of the underlying technology. 
+
+I am **not** an expert in HTTP, REST or OData itself, as a thing, but I am a regular user of these technologies through the lens of F&O
 
 # Endpoints
 The Dynamics 365 Finance & Operations platform has an excellent set of endpoints which can be explored by users when considering prototyping external application interactions. The two most common ones are as follows
@@ -9,10 +11,55 @@ The Dynamics 365 Finance & Operations platform has an excellent set of endpoints
 - Metadata
 - Data
 
-This document will focus on metadata.
+This document will focus on metadata, further documents (including postman samples) will be added to this wiki soon.
 
 ## Metadata
 This is a descriptive endpoint, which contains information about the data entities within the system, alongside information on labels, which are used in Finance & Operations to enable multilingual support.
+
+### Relationships
+The below diagram shows how each piece of metadata is related to each other, generally speaking
+
+- Labels are used in all element of Finance & Operations to enable a multilingual experience
+- The data entities collection contains the most extensive list of entities available within the system (n.b. this includes both standard and custom entities)
+- The public entity collection is most exhaustive and serves as the reference point when constructing odata calls
+- The public enumerations collection is used when constrained option values are required to be sent to Finance & Operations in POST requests or returned in GET's
+
+```mermaid
+ classDiagram
+      Labels <|-- DataEntities
+      Labels <|-- PublicEntities
+      Labels <|-- PublicEnumerations
+      DataEntities --> PublicEntities
+      PublicEntities --> PublicEnumerations
+      class Labels{
+          +String Id
+          +String Language
+      }
+      class DataEntities{
+          +String Name
+          +String PublicEntityName
+          +String PublicCollectionName
+          +String LabelId
+      }
+      class PublicEntities{
+          +String Name
+          +String EntitySetName
+          +String LabelId
+      }
+      class PublicEnumerations{
+          +String Name
+          +String LabelId
+      }
+```
+
+#### Relationship Keys
+
+| From Entity | To Entity | Relationship |
+| ----------- | --------- | ------------- 
+| __Any__ | Labels | __Entity__.LabelId = Labels.LabelId |
+| DataEntities | PublicEntities | DataEntities.PublicEntityName == PublicEntities.Name |
+| PublicEntities | PublicEnumerations | PublicEntities.LabelId == PublicEnumerations.LabelId |
+| PublicEntities | PublicEnumerations | PublicEntities.TypeName (minus Microsoft.Dynamics.DataEntities. ) == PublicEnumerations.Name |
 
 ### Labels
 This endpoint is at
@@ -30,7 +77,6 @@ Language codes given must be valid codes in Finance & Operations
         "Language": "en-GB",
         "Value": "Customers V3"
     }
-
 
 ### Data Entities
 
